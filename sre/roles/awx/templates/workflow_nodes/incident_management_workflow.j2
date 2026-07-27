@@ -97,6 +97,11 @@
     type: job_template
 
 - identifier: node-trigger-investigation
+  extra_data:
+    incident_id: {{ scenario_id }}
+    base_url: "{{ base_url | default('') }}"
+    application_id: "{{ application_id | default('') }}"
+    instana_api_token: "{{ instana_api_token | default('') }}" # pragma: allowlist secret
   related:
     credentials:
       - name: Cluster-{{ cluster_index + 1 }}-Kubeconfig
@@ -110,6 +115,9 @@
     type: job_template
 
 - identifier: node-poll-investigation
+  extra_data:
+    base_url: "{{ base_url | default('') }}"
+    instana_api_token: "{{ instana_api_token | default('') }}" # pragma: allowlist secret
   related:
     credentials:
       - name: Cluster-{{ cluster_index + 1 }}-Kubeconfig
