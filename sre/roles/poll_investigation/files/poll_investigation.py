@@ -20,9 +20,9 @@ if not BASE_URL or not TOKEN:
 
 HEADERS = {"Authorization": f"apiToken {TOKEN}"}
 
-INITIAL_DELAY_S = 600    # 10 minutes
-POLL_INTERVAL_S = 60     # 1 minute
-HARD_STOP_S     = 900    # 15 minutes total polling time
+INITIAL_DELAY_S = 600    # 10 minutes initial wait before first poll
+POLL_INTERVAL_S = 60     # 1 minute between polls
+HARD_STOP_S     = 900    # 15 minutes total budget (initial delay + polling combined)
 
 
 # -------------------------------
@@ -58,8 +58,12 @@ def main():
     event_ids = [eid.strip() for eid in TRIGGERED_EVENT_IDS.split(",") if eid.strip()]
     print(f"Polling investigation status for {len(event_ids)} event(s): {event_ids}")
 
-    print(f"Waiting {INITIAL_DELAY_S}s before first poll ...")
-    time.sleep(INITIAL_DELAY_S)
+    # Calculate how much of the budget is left for polling after the initial delay
+    poll_budget_s = max(0, HARD_STOP_S - INITIAL_DELAY_S)
+
+    initial_delay = min(INITIAL_DELAY_S, HARD_STOP_S)
+    print(f"Waiting {initial_delay}s before first poll ...")
+    time.sleep(initial_delay)
 
     pending = set(event_ids)
     completed = set()
@@ -68,12 +72,12 @@ def main():
 
     while pending:
         elapsed = time.time() - poll_start
-        if elapsed >= HARD_STOP_S:
-            print(f"\nHard stop reached after {int(elapsed)}s.")
+        if elapsed >= poll_budget_s:
+            print(f"\nHard stop reached — poll budget of {poll_budget_s}s exhausted.")
             break
 
         attempt += 1
-        print(f"\n--- Poll attempt {attempt} (elapsed: {int(elapsed)}s) ---")
+        print(f"\n--- Poll attempt {attempt} (poll elapsed: {int(elapsed)}s / {poll_budget_s}s) ---")
 
         for event_id in list(pending):
             print(f"Checking event {event_id} ...")
@@ -85,7 +89,7 @@ def main():
                 print(f"  ⏳ Investigation still in progress for event {event_id}.")
 
         if pending:
-            remaining = HARD_STOP_S - (time.time() - poll_start)
+            remaining = poll_budget_s - elapsed
             if remaining <= 0:
                 break
             sleep_time = min(POLL_INTERVAL_S, remaining)
