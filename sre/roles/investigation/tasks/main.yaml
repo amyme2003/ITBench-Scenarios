@@ -79,3 +79,34 @@
     - investigation_script_output.rc != 0
   tags:
     - trigger_investigation
+
+- name: Check if triggered event IDs file exists
+  ansible.builtin.stat:
+    path: "{{ role_path }}/files/triggered_event_ids.json"
+  register: triggered_ids_file
+  tags:
+    - trigger_investigation
+
+- name: Read triggered event IDs from JSON file
+  ansible.builtin.slurp:
+    src: "{{ role_path }}/files/triggered_event_ids.json"
+  register: triggered_ids_content
+  when: triggered_ids_file.stat.exists
+  tags:
+    - trigger_investigation
+
+- name: Set triggered event IDs fact
+  ansible.builtin.set_fact:
+    triggered_event_ids: >-
+      {{ (triggered_ids_content.content | b64decode | from_json).event_ids | join(',')
+         if triggered_ids_file.stat.exists else '' }}
+  tags:
+    - trigger_investigation
+
+- name: Publish triggered event IDs as workflow artifact
+  ansible.builtin.set_stats:
+    data:
+      triggered_event_ids: "{{ triggered_event_ids }}"
+    per_host: false
+  tags:
+    - trigger_investigation

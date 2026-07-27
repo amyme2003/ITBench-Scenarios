@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import json
 import os
 import sys
 import time
@@ -85,6 +86,15 @@ def trigger_investigation(event_id):
     return False
 
 
+OUTPUT_FILE = os.path.join(os.path.dirname(__file__), "triggered_event_ids.json")
+
+
+def save_triggered_ids(event_ids):
+    """Write triggered event IDs to a JSON file for Ansible to read."""
+    with open(OUTPUT_FILE, "w") as f:
+        json.dump({"event_ids": event_ids}, f)
+
+
 # -------------------------------
 # Main logic
 # -------------------------------
@@ -119,9 +129,11 @@ def main():
 
     if not matched:
         print("No matching incidents found. Nothing to trigger.")
+        save_triggered_ids([])
         sys.exit(0)
 
     failed = 0
+    triggered_ids = []
     for event in matched:
         event_id = event.get("eventId")
         if not event_id:
@@ -130,11 +142,15 @@ def main():
             continue
         problem = event.get("problem", "")
         print(f"Triggering investigation for event '{event_id}' (problem: {problem}) ...")
-        if not trigger_investigation(event_id):
+        if trigger_investigation(event_id):
+            triggered_ids.append(event_id)
+        else:
             failed += 1
         time.sleep(3)
 
-    print(f"\nSummary: {len(matched) - failed} triggered successfully, {failed} failed.")
+    print(f"\nSummary: {len(triggered_ids)} triggered successfully, {failed} failed.")
+    save_triggered_ids(triggered_ids)
+    print(f"Triggered event IDs saved to: {OUTPUT_FILE}")
     if failed:
         sys.exit(1)
 

@@ -1,0 +1,68 @@
+---
+# Tasks for Poll Investigation role
+
+- name: Create a virtual environment for poll investigation script
+  ansible.builtin.shell:
+    cmd: "python3 -m venv {{ role_path }}/venv"
+  args:
+    creates: "{{ role_path }}/venv"
+  changed_when: false
+  tags:
+    - poll_investigation
+
+- name: Install dependencies in virtual environment
+  ansible.builtin.shell:
+    cmd: "{{ role_path }}/venv/bin/pip install -r {{ role_path }}/files/requirements.txt"
+  changed_when: false
+  tags:
+    - poll_investigation
+
+- name: Set environment variables for API access
+  ansible.builtin.set_fact:
+    poll_investigation_env:
+      BASE_URL: "{{ base_url }}"
+      TOKEN: "{{ instana_api_token }}"
+      TRIGGERED_EVENT_IDS: "{{ triggered_event_ids | default('') }}"
+  tags:
+    - poll_investigation
+
+- name: Ensure the poll investigation script has execute permissions
+  ansible.builtin.file:
+    path: "{{ role_path }}/files/poll_investigation.py"
+    mode: '0755'
+  tags:
+    - poll_investigation
+
+- name: Run poll investigation script with virtual environment
+  ansible.builtin.shell:
+    cmd: "{{ role_path }}/venv/bin/python {{ role_path }}/files/poll_investigation.py"
+  args:
+    executable: /bin/bash
+  environment: "{{ poll_investigation_env }}"
+  register: poll_script_output
+  changed_when: false
+  ignore_errors: true
+  async: 1800  # allow up to 30 min async (5 min delay + 15 min polling + buffer)
+  poll: 15     # check every 15 seconds
+  tags:
+    - poll_investigation
+
+- name: Display script output
+  ansible.builtin.debug:
+    msg: "{{ poll_script_output.stdout_lines | default(['No output']) }}"
+  when:
+    - poll_script_output is defined
+    - poll_script_output.stdout is defined
+    - poll_script_output.stdout | length > 0
+  tags:
+    - poll_investigation
+
+- name: Display script errors
+  ansible.builtin.debug:
+    msg: "{{ poll_script_output.stderr_lines | default(['No errors']) }}"
+  when:
+    - poll_script_output is defined
+    - poll_script_output.stderr is defined
+    - poll_script_output.stderr | length > 0
+  tags:
+    - poll_investigation

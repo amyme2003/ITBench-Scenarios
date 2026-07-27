@@ -109,11 +109,27 @@
       - name: AWS
 {% endif %}
     always_nodes:
+      - identifier: node-poll-investigation
+  unified_job_template:
+    name: Trigger-Investigation
+    type: job_template
+
+- identifier: node-poll-investigation
+  extra_data:
+    base_url: "{{ base_url | default('') }}"
+    instana_api_token: "{{ instana_api_token | default('') }}" # pragma: allowlist secret
+  related:
+    credentials:
+      - name: Cluster-{{ cluster_index + 1 }}-Kubeconfig
+{% if requires_aws_credentials %}
+      - name: AWS
+{% endif %}
+    always_nodes:
       - identifier: node-prc
       - identifier: node-remediation
       - identifier: node-recommended-actions
   unified_job_template:
-    name: Trigger-Investigation
+    name: Poll-Investigation
     type: job_template
 
 - identifier: node-prc
