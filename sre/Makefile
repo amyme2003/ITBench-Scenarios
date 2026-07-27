@@ -112,6 +112,15 @@ else
 	@echo "Missing INCIDENT_NUMBER argument. Please run this command with this variable."
 endif
 
+.PHONY: poll_investigation
+poll_investigation: ## Polls Instana investigation status for triggered event IDs
+ifdef TRIGGERED_EVENT_IDS
+	ansible-playbook -i inventory.yaml playbooks/poll_investigation.yaml --tags "poll_investigation" \
+		--extra-vars "triggered_event_ids=$(TRIGGERED_EVENT_IDS)"
+else
+	@echo "Missing TRIGGERED_EVENT_IDS argument. Please run this command with this variable."
+endif
+
 .PHONY: remove_incident_fault
 remove_incident_fault: ## Removes the fault used in a specific incident
 ifdef INCIDENT_NUMBER

@@ -1,0 +1,28 @@
+---
+- name: Poll Instana Agentic Investigation Status
+  hosts:
+    - environment
+  gather_facts: true
+
+  pre_tasks:
+    - name: Validate required variables
+      ansible.builtin.assert:
+        that:
+          - base_url is defined
+          - instana_api_token is defined
+        fail_msg: "base_url and instana_api_token are required variables."
+        success_msg: "All required variables are defined"
+      tags:
+        - always
+        - poll_investigation
+
+  tasks:
+    - name: Import poll investigation role
+      ansible.builtin.import_role:
+        name: ../roles/poll_investigation
+      vars:
+        base_url: "{{ base_url }}"
+        instana_api_token: "{{ instana_api_token }}"
+        triggered_event_ids: "{{ triggered_event_ids | default('') }}"
+      tags:
+        - poll_investigation
