@@ -49,7 +49,6 @@ def update_alert_config(alert_id, config):
     headers = {**HEADERS, "Content-Type": "application/json"}
     resp = requests.post(url, json=config, headers=headers)
     resp.raise_for_status()
-    return resp.json()
 
 
 def enable_alert(alert_id):

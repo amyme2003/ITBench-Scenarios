@@ -17,12 +17,24 @@
   tags:
     - poll_investigation
 
+- name: Warn and skip polling if no triggered event IDs are available
+  ansible.builtin.fail:
+    msg: >
+      No triggered event IDs received from the Trigger-Investigation stage.
+      This likely means no matching incidents were found or all trigger calls failed.
+      Skipping polling — downstream stages will still run.
+  when: triggered_event_ids | default('') | length == 0
+  ignore_errors: true
+  tags:
+    - poll_investigation
+
 - name: Set environment variables for API access
   ansible.builtin.set_fact:
     poll_investigation_env:
       BASE_URL: "{{ base_url }}"
       TOKEN: "{{ instana_api_token }}"
       TRIGGERED_EVENT_IDS: "{{ triggered_event_ids | default('') }}"
+  when: triggered_event_ids | default('') | length > 0
   tags:
     - poll_investigation
 
@@ -30,6 +42,7 @@
   ansible.builtin.file:
     path: "{{ role_path }}/files/poll_investigation.py"
     mode: '0755'
+  when: triggered_event_ids | default('') | length > 0
   tags:
     - poll_investigation
 
@@ -42,6 +55,7 @@
   register: poll_script_output
   changed_when: false
   ignore_errors: true
+  when: triggered_event_ids | default('') | length > 0
   async: 1800  # allow up to 30 min async (5 min delay + 15 min polling + buffer)
   poll: 15     # check every 15 seconds
   tags:
