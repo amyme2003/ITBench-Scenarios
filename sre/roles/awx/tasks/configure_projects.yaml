@@ -93,6 +93,51 @@
   when:
     - awx_credentials.aws is defined
 
+- name: Create WatsonX credential type
+  awx.awx.credential_type:
+    controller_host: "{{ awx_controller_host }}"
+    controller_password: "{{ awx_controller_password }}" # pragma: allowlist secret
+    controller_username: admin
+    description: Credential type for IBM WatsonX AI
+    inputs:
+      fields:
+        - id: watsonx_api_key
+          type: string
+          label: WatsonX API Key
+          secret: true
+        - id: watsonx_project_id
+          type: string
+          label: WatsonX Project ID
+        - id: watsonx_url
+          type: string
+          label: WatsonX URL
+      required:
+        - watsonx_api_key
+        - watsonx_project_id
+    injectors: "{{ lookup('ansible.builtin.file', 'files/credential_type/watsonx_injectors.json') }}"
+    kind: cloud
+    name: WatsonX
+    state: present
+  when:
+    - awx_credentials.watsonx is defined
+
+- name: Create WatsonX credentials
+  awx.awx.credential:
+    controller_host: "{{ awx_controller_host }}"
+    controller_password: "{{ awx_controller_password }}" # pragma: allowlist secret
+    controller_username: admin
+    credential_type: WatsonX
+    description: Credentials for IBM WatsonX AI evaluation
+    inputs:
+      watsonx_api_key: "{{ awx_credentials.watsonx.api_key }}" # pragma: allowlist secret
+      watsonx_project_id: "{{ awx_credentials.watsonx.project_id }}"
+      watsonx_url: "{{ awx_credentials.watsonx.url | default('https://us-south.ml.cloud.ibm.com') }}"
+    name: WatsonX
+    organization: ITBench
+    state: present
+  when:
+    - awx_credentials.watsonx is defined
+
 - name: Create project for ITBench Repository
   awx.awx.project:
     controller_host: "{{ awx_controller_host }}"

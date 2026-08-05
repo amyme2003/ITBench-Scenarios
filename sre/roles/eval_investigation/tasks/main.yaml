@@ -1,0 +1,143 @@
+---
+# Tasks for the Eval-Investigation role.
+#
+# Runs the agentic investigation evaluator for all event IDs that were
+# triggered and confirmed complete by the Poll-Investigation stage.
+#
+# This role is always non-fatal: evaluation failures never block teardown.
+
+- name: Create a virtual environment for eval investigation script
+  ansible.builtin.shell:
+    cmd: "python3 -m venv {{ role_path }}/venv"
+  args:
+    creates: "{{ role_path }}/venv"
+  changed_when: false
+  tags:
+    - eval_investigation
+
+- name: Install dependencies in virtual environment
+  ansible.builtin.shell:
+    cmd: "{{ role_path }}/venv/bin/pip install -r {{ role_path }}/files/requirements.txt"
+  changed_when: false
+  tags:
+    - eval_investigation
+
+- name: Warn and skip evaluation if no triggered event IDs are available
+  ansible.builtin.fail:
+    msg: >
+      No triggered event IDs received from the Poll-Investigation stage.
+      This likely means no investigations completed in time.
+      Skipping evaluation — downstream stages will still run.
+  when: triggered_event_ids | default('') | length == 0
+  ignore_errors: true
+  tags:
+    - eval_investigation
+
+- name: Set environment variables for eval script
+  ansible.builtin.set_fact:
+    eval_investigation_env:
+      # Instana API (from workflow extra_data)
+      INSTANA_URL: "{{ base_url }}"
+      API_TOKEN: "{{ instana_api_token }}"
+      # Scenario identification
+      TRIGGERED_EVENT_IDS: "{{ triggered_event_ids | default('') }}"
+      SCENARIO_ID: "{{ incident_id }}"
+      # Output directory (inside the role so files are predictably located)
+      OUTPUT_DIR: "{{ role_path }}/eval_outputs"
+      # WatsonX credentials are injected automatically by the AWX WatsonX
+      # credential type as WATSONX_API_KEY, WATSONX_PROJECT_ID, WATSONX_URL
+  when: triggered_event_ids | default('') | length > 0
+  tags:
+    - eval_investigation
+
+- name: Ensure the eval script has execute permissions
+  ansible.builtin.file:
+    path: "{{ role_path }}/files/run_eval_for_all_events.py"
+    mode: '0755'
+  when: triggered_event_ids | default('') | length > 0
+  tags:
+    - eval_investigation
+
+- name: Run eval investigation script with virtual environment
+  ansible.builtin.shell:
+    cmd: "{{ role_path }}/venv/bin/python {{ role_path }}/files/run_eval_for_all_events.py"
+  args:
+    executable: /bin/bash
+  environment: "{{ eval_investigation_env }}"
+  register: eval_script_output
+  changed_when: false
+  ignore_errors: true
+  when: triggered_event_ids | default('') | length > 0
+  tags:
+    - eval_investigation
+
+- name: Display eval script output
+  ansible.builtin.debug:
+    msg: "{{ eval_script_output.stdout_lines | default(['No output']) }}"
+  when:
+    - eval_script_output is defined
+    - eval_script_output.stdout is defined
+    - eval_script_output.stdout | length > 0
+  tags:
+    - eval_investigation
+
+- name: Display eval script errors
+  ansible.builtin.debug:
+    msg: "{{ eval_script_output.stderr_lines | default(['No errors']) }}"
+  when:
+    - eval_script_output is defined
+    - eval_script_output.stderr is defined
+    - eval_script_output.stderr | length > 0
+  tags:
+    - eval_investigation
+
+# -----------------------------------------------------------------------
+# Storage upload — runs regardless of eval script outcome.
+# Uses the same storage variable shape as all other roles (recorders, etc.)
+# -----------------------------------------------------------------------
+
+- name: Find evaluation output files to upload
+  ansible.builtin.find:
+    paths: "{{ role_path }}/eval_outputs"
+    recurse: true
+    file_type: file
+  register: eval_output_files
+  when: triggered_event_ids | default('') | length > 0
+  tags:
+    - eval_investigation
+
+- name: Upload evaluation outputs to S3
+  amazon.aws.s3_object:
+    endpoint_url: "{{ storage.s3.endpoint }}"
+    bucket: "{{ storage.s3.bucket }}"
+    object: "/{{ storage.s3.directory }}/eval_investigation/{{ item.path | relpath(role_path + '/eval_outputs') }}"
+    src: "{{ item.path }}"
+    mode: put
+  loop: "{{ eval_output_files.files | default([]) }}"
+  loop_control:
+    label: "{{ item.path | basename }}"
+    loop_var: item
+  when:
+    - storage is defined
+    - storage.s3 is defined
+    - eval_output_files.files is defined
+    - eval_output_files.files | length > 0
+  tags:
+    - eval_investigation
+
+- name: Copy evaluation outputs to local directory
+  ansible.builtin.copy:
+    src: "{{ item.path }}"
+    dest: "{{ storage.local.directory }}/eval_investigation/{{ item.path | relpath(role_path + '/eval_outputs') }}"
+    mode: "0644"
+  loop: "{{ eval_output_files.files | default([]) }}"
+  loop_control:
+    label: "{{ item.path | basename }}"
+    loop_var: item
+  when:
+    - storage is defined
+    - storage.local is defined
+    - eval_output_files.files is defined
+    - eval_output_files.files | length > 0
+  tags:
+    - eval_investigation
