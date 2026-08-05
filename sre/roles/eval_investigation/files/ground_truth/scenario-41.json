@@ -1,0 +1,27 @@
+{
+    "scenario_id": "41",
+    "fault_condition": 
+    [
+        {
+            "category": "Chaos",
+            "condition": "Node resource exhaustion via removed CPU/memory limits",
+            "entity": 
+            {
+                "group_id": "cart-pod-1",
+                "kind": "Pod",
+                "name": "remove-resource-limits-cart"
+            },
+            "fault_mechanism": "custom",
+            "name": "exhaust-node-resources"
+        }
+    ],
+    "fault_propagation_chain": 
+    [
+        {
+            "condition": "Removing CPU/memory limits allows pods to consume more resources, potentially causing node exhaustion",
+            "effect": "Latency may increase",
+            "source": "remove-resource-limits-cart",
+            "target": "cart-pod-1"
+        }
+    ]
+}

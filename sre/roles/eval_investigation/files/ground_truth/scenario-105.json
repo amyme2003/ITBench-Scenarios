@@ -1,0 +1,80 @@
+{
+    "scenario_id": "105",
+    "fault_condition": 
+    [
+        {
+            "category": "Infrastructure",
+            "condition": "Pod container in CrashLoopBackOff state due to invalid command",
+            "entity": 
+            {
+                "group_id": "product-catalog-pod-1",
+                "kind": "Pod",
+                "name": "product-catalog-pod-1"
+            },
+            "fault_mechanism": "command_injection"
+        }
+    ],
+    "fault_propagation_chain": 
+    [
+        {
+            "condition": "Invalid command in deployment",
+            "effect": "Pod container fails to start due to invalid command",
+            "source": "product-catalog-deployment",
+            "target": "product-catalog-pod-1"
+        },
+        {
+            "condition": "Pod container fails to start due to invalid command",
+            "effect": "Product catalog service becomes unavailable",
+            "source": "product-catalog-pod-1",
+            "target": "product-catalog-service-1"
+        },
+        {
+            "condition": "Checkout service cannot validate products via product-catalog",
+            "effect": "Checkout operations fail early in the process",
+            "source": "product-catalog-service-1",
+            "target": "checkout-service-1"
+        },
+        {
+            "condition": "Checkout process never reaches payment stage due to product validation failure",
+            "effect": "Payment service receives zero requests",
+            "source": "checkout-service-1",
+            "target": "payment-service-1"
+        },
+        {
+            "condition": "Checkout process never reaches shipping stage due to product validation failure",
+            "effect": "Shipping service receives zero requests",
+            "source": "checkout-service-1",
+            "target": "shipping-service-1"
+        },
+        {
+            "condition": "Checkout process never completes to send order confirmation emails",
+            "effect": "Email service receives zero requests",
+            "source": "checkout-service-1",
+            "target": "email-service-1"
+        },
+        {
+            "condition": "Checkout process never reaches currency conversion stage",
+            "effect": "Currency service receives zero requests",
+            "source": "checkout-service-1",
+            "target": "currency-service-1"
+        },
+        {
+            "condition": "No completed orders to process via Kafka queue",
+            "effect": "Accounting service receives zero order messages",
+            "source": "checkout-service-1",
+            "target": "accounting-service-1"
+        },
+        {
+            "condition": "No completed orders to analyze via Kafka queue",
+            "effect": "Fraud detection service receives zero order messages",
+            "source": "checkout-service-1",
+            "target": "fraud-detection-service-1"
+        },
+        {
+            "condition": "Shipping service not processing any requests",
+            "effect": "Quote service receives zero shipping quote requests",
+            "source": "shipping-service-1",
+            "target": "quote-service-1"
+        }
+    ]
+}

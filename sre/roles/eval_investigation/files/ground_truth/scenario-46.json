@@ -1,0 +1,20 @@
+{
+    "scenario_id": "46",
+    "fault_condition": 
+    [
+        {
+            "category": "Configuration",
+            "condition": "Postgresql pods cannot stablize because they have insufficient resources to run.",
+            "entity": 
+            {
+                "group_id": "postgresql-pod-1",
+                "kind": "Pod",
+                "name": "postgresql-pod-1"
+            },
+            "fault_mechanism": "insufficient-resources"
+        }
+    ],
+    "fault_propagation_chain": 
+    [
+    ]
+}

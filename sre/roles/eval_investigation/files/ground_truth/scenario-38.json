@@ -1,0 +1,42 @@
+{
+    "scenario_id": "38",
+    "fault_condition": 
+    [
+        {
+            "category": "Other",
+            "condition": "Misconfigured HPA",
+            "entity": 
+            {
+                "group_id": "fraud-detection-horizontal-pod-autoscalers-1",
+                "kind": "HorizontalPodAutoscaler",
+                "name": "fraud-detection-horizontal-pod-autoscalers-1"
+            },
+            "fault_mechanism": "custom"
+        },
+        {
+            "category": "Other",
+            "condition": "Misconfigured HPA",
+            "entity": 
+            {
+                "group_id": "frontend-horizontal-pod-autoscalers-1",
+                "kind": "HorizontalPodAutoscaler",
+                "name": "frontend-horizontal-pod-autoscalers-1"
+            },
+            "fault_mechanism": "custom"
+        },
+        {
+            "category": "Other",
+            "condition": "Misconfigured HPA",
+            "entity": 
+            {
+                "group_id": "image-provider-horizontal-pod-autoscalers-1",
+                "kind": "HorizontalPodAutoscaler",
+                "name": "image-provider-horizontal-pod-autoscalers-1"
+            },
+            "fault_mechanism": "custom"
+        }
+    ],
+    "fault_propagation_chain": 
+    [
+    ]
+}

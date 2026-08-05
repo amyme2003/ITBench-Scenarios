@@ -1,0 +1,32 @@
+{
+    "scenario_id": "26",
+    "fault_condition": 
+    [
+        {
+            "category": "Chaos",
+            "condition": "HTTP Chaos fault tampering POST request body to email service with corrupted JSON payload",
+            "entity": 
+            {
+                "group_id": "tamper-body-otel-demo-emailservice-1",
+                "kind": "HttpChaos",
+                "name": "tamper-body-otel-demo-emailservice-1"
+            },
+            "fault_mechanism": "chaos"
+        }
+    ],
+    "fault_propagation_chain": 
+    [
+        {
+            "condition": "HTTP Chaos tampers POST request bodies with invalid JSON payload",
+            "effect": "Email service receives corrupted requests and fails to process them",
+            "source": "tamper-body-otel-demo-emailservice-1",
+            "target": "email-service-1"
+        },
+        {
+            "condition": "Email service returns errors due to corrupted request payload",
+            "effect": "Checkout service experiences errors when sending order confirmation emails",
+            "source": "email-service-1",
+            "target": "checkout-service-1"
+        }
+    ]
+}

@@ -1,0 +1,50 @@
+{
+    "scenario_id": "20",
+    "fault_condition": 
+    [
+        {
+            "category": "Change",
+            "condition": "productcatalogdeployement updated to point to an invalid image - incorrect image path-location",
+            "entity": 
+            {
+                "group_id": "checkout-pod-1",
+                "kind": "Pod",
+                "name": "productcatalog-pod-1"
+            },
+            "fault_mechanism": "custom"
+        }
+    ],
+    "fault_propagation_chain": 
+    [
+        {
+            "condition": "productcatalogdeployement updated to point to an invalid image - incorrect image path-location",
+            "effect": "productcatalog pod is in ImagePullBackOff error",
+            "source": "productcatalog-deployment-1",
+            "target": "productcatalog-pod-1"
+        },
+        {
+            "condition": "productcatalog pod is in ImagePullBackOff error",
+            "effect": "frontend service Error Rate is Above Threshold",
+            "source": "productcatalog-pod-1",
+            "target": "frontend-service-1"
+        },
+        {
+            "condition": "productcatalog pod is in ImagePullBackOff error",
+            "effect": "checkout service Error Rate is Above Threshold",
+            "source": "productcatalog-pod-1",
+            "target": "checkout-service-1"
+        },
+        {
+            "condition": "checkout service Error Rate is Above Threshold",
+            "effect": "frontend service Error Rate is Above Threshold",
+            "source": "checkout-service-1",
+            "target": "frontend-service-1"
+        },
+        {
+            "condition": "productcatalog pod is in ImagePullBackOff error",
+            "effect": "recommendation service Error Rate is Above Threshold",
+            "source": "productcatalog-pod-1",
+            "target": "recommendation-service-1"
+        }
+    ]
+}

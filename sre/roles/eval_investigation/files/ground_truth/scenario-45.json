@@ -1,0 +1,26 @@
+{
+    "scenario_id": "45",
+    "fault_condition": 
+    [
+        {
+            "category": "Custom",
+            "condition": "Init container stuck in sleep loop, preventing pod from starting",
+            "entity": 
+            {
+                "group_id": "email-pod-1",
+                "kind": "Custom",
+                "name": "init-container-hang-demo"
+            },
+            "fault_mechanism": "patch"
+        }
+    ],
+    "fault_propagation_chain": 
+    [
+        {
+            "condition": "Init container prevents pod startup",
+            "effect": "Emailservice endpoint unavailable",
+            "source": "email-pod-1",
+            "target": "email-service-1"
+        }
+    ]
+}

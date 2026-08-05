@@ -1,0 +1,56 @@
+{
+    "scenario_id": "102",
+    "fault_condition": 
+    [
+        {
+            "category": "custom",
+            "condition": "Memory quota imposed on namespace preventing pod scheduling",
+            "entity": 
+            {
+                "group_id": "otel-demo-namespace-1",
+                "kind": "Namespace",
+                "name": "otel-demo-namespace-1"
+            },
+            "fault_mechanism": "resource_quota_enforcement"
+        }
+    ],
+    "fault_propagation_chain": 
+    [
+        {
+            "condition": "Memory quota prevents new pod scheduling when deployment tries to scale up",
+            "effect": "Ad deployment unable to create new pods despite scale-up command",
+            "source": "otel-demo-namespace-1",
+            "target": "ad-deployment-1"
+        },
+        {
+            "condition": "Deployment cannot create new ReplicaSet due to namespace memory constraints",
+            "effect": "Ad ReplicaSet shows 0/1 replicas created with FailedCreate condition",
+            "source": "ad-deployment-1",
+            "target": "ad-replicaset-1"
+        },
+        {
+            "condition": "ReplicaSet cannot schedule pods due to memory quota enforcement",
+            "effect": "Ad pods cannot be created, resulting in MinimumReplicasUnavailable",
+            "source": "ad-replicaset-1",
+            "target": "ad-pod-1"
+        },
+        {
+            "condition": "No healthy pods available to serve requests",
+            "effect": "Ad service becomes unavailable and receives no requests",
+            "source": "ad-pod-1",
+            "target": "ad-service-1"
+        },
+        {
+            "condition": "Frontend cannot retrieve ads via gRPC call to ad service",
+            "effect": "Frontend service experiences request errors",
+            "source": "ad-service-1",
+            "target": "frontend-service-1"
+        },
+        {
+            "condition": "Frontend errors propagate to frontend-proxy due to service dependencies",
+            "effect": "Frontend-proxy service experiences request errors",
+            "source": "frontend-service-1",
+            "target": "frontend-proxy-service-1"
+        }
+    ]
+}

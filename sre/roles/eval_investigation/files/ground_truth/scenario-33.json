@@ -1,0 +1,38 @@
+{
+    "scenario_id": "33",
+    "fault_condition": 
+    [
+        {
+            "category": "Configuration",
+            "condition": "Ad deployment pods cannot be scheduled due to invalid node selector",
+            "entity": 
+            {
+                "group_id": "ad-pod-1",
+                "kind": "Pod",
+                "name": "ad-pod-1"
+            },
+            "fault_mechanism": "invalid-node-selector"
+        }
+    ],
+    "fault_propagation_chain": 
+    [
+        {
+            "condition": "Ad pods cannot be scheduled, no backend pods available for service",
+            "effect": "Ad service has no healthy endpoints, becomes completely unavailable",
+            "source": "ad-pod-1",
+            "target": "ad-service-1"
+        },
+        {
+            "condition": "Frontend service cannot connect to ad service with no available endpoints",
+            "effect": "Frontend fails to retrieve ads and displays pages with missing ad content",
+            "source": "ad-service-1",
+            "target": "frontend-service-1"
+        },
+        {
+            "condition": "Frontend service returns degraded responses with missing ads errors",
+            "effect": "Frontend service has slower and incorrect responses",
+            "source": "frontend-service-1",
+            "target": "frontend-proxy-1"
+        }
+    ]
+}

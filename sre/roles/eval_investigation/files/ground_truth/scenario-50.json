@@ -1,0 +1,26 @@
+{
+    "scenario_id": "50",
+    "fault_condition": 
+    [
+        {
+            "category": "Change",
+            "condition": "Peer authentication is applied to productpage-v1 service which cannot communicate to the other services",
+            "entity": 
+            {
+                "group_id": "productpage-v1-service-1",
+                "kind": "Service",
+                "name": "productpage-v1-service-1"
+            },
+            "fault_mechanism": "custom"
+        }
+    ],
+    "fault_propagation_chain": 
+    [
+        {
+            "condition": "Authenticaition policy causes service to be unable to communicate to other pods.",
+            "effect": "HTTP requests to service are denied, leading to an increased error rate.",
+            "source": "productpage-v1-service-1",
+            "target": "productpage-v1-service-1"
+        }
+    ]
+}

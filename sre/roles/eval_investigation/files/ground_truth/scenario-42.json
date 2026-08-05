@@ -1,0 +1,44 @@
+{
+    "scenario_id": "42",
+    "fault_condition": 
+    [
+        {
+            "category": "Resource",
+            "condition": "High-priority pods deployed causing eviction of lower-priority payment pods",
+            "entity": 
+            {
+                "group_id": "high-priority-pods",
+                "kind": "Pod",
+                "name": "high-priority-pods"
+            },
+            "fault_mechanism": "pod-priority-eviction"
+        }
+    ],
+    "fault_propagation_chain": 
+    [
+        {
+            "condition": "High-priority pods consume resources causing payment pod eviction",
+            "effect": "Payment pods evicted and unable to reschedule",
+            "source": "high-priority-pods",
+            "target": "payment-pod-1"
+        },
+        {
+            "condition": "Payment pods evicted leaving service with no backends",
+            "effect": "Payment service becomes unavailable",
+            "source": "payment-pod-1",
+            "target": "payment-service-1"
+        },
+        {
+            "condition": "Checkout service cannot reach payment service",
+            "effect": "Checkout operations fail with connection errors",
+            "source": "payment-service-1",
+            "target": "checkout-service-1"
+        },
+        {
+            "condition": "Frontend cannot process payments",
+            "effect": "Frontend displays payment errors to users",
+            "source": "payment-service-1",
+            "target": "frontend-service-1"
+        }
+    ]
+}
