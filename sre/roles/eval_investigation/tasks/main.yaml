@@ -44,8 +44,14 @@
       SCENARIO_ID: "{{ incident_id }}"
       # Output directory (inside the role so files are predictably located)
       OUTPUT_DIR: "{{ role_path }}/eval_outputs"
-      # WatsonX credentials are injected automatically by the AWX WatsonX
-      # credential type as WATSONX_API_KEY, WATSONX_PROJECT_ID, WATSONX_URL
+      # WatsonX credentials:
+      # - In AWX:  injected automatically by the WatsonX credential type as env vars
+      # - Locally: passed via --extra-vars from the Makefile (read from credentials.yaml)
+      #   The var() lookup prefers an Ansible variable if set, then falls back to the
+      #   shell environment so both paths work without any conditional logic.
+      WATSONX_API_KEY: "{{ WATSONX_API_KEY | default(lookup('env', 'WATSONX_API_KEY')) }}"
+      WATSONX_PROJECT_ID: "{{ WATSONX_PROJECT_ID | default(lookup('env', 'WATSONX_PROJECT_ID')) }}"
+      WATSONX_URL: "{{ WATSONX_URL | default(lookup('env', 'WATSONX_URL')) | default('https://us-south.ml.cloud.ibm.com', true) }}"
   when: triggered_event_ids | default('') | length > 0
   tags:
     - eval_investigation
@@ -108,11 +114,20 @@
 
 - name: Upload evaluation outputs to S3
   amazon.aws.s3_object:
-    endpoint_url: "{{ storage.s3.endpoint }}"
+    # endpoint_url: only set for MinIO / custom S3 endpoints.
+    # For real AWS S3 this key must be absent (not empty string) — use omit.
+    endpoint_url: "{{ storage.s3.endpoint if storage.s3.endpoint | default('') | length > 0 else omit }}"
+    # region: only set when explicitly provided; lets boto3 auto-detect for real AWS.
+    region: "{{ storage.s3.region if storage.s3.region | default('') | length > 0 else omit }}"
     bucket: "{{ storage.s3.bucket }}"
-    object: "/{{ storage.s3.directory }}/eval_investigation/{{ item.path | relpath(role_path + '/eval_outputs') }}"
+    object: "{{ storage.s3.directory }}/eval_investigation/{{ item.path | relpath(role_path + '/eval_outputs') }}"
     src: "{{ item.path }}"
     mode: put
+    access_key: "{{ lookup('env', 'AWS_ACCESS_KEY_ID') | default(storage.s3.access_key_id | default(''), true) }}"
+    secret_key: "{{ lookup('env', 'AWS_SECRET_ACCESS_KEY') | default(storage.s3.secret_access_key | default(''), true) }}"
+    # MinIO / custom endpoints reject boto3's default SSE header; suppress it.
+    # For real AWS S3 (no endpoint set) omit entirely — let S3 use its default SSE-S3.
+    encrypt: "{{ false if storage.s3.endpoint | default('') | length > 0 else omit }}"
   loop: "{{ eval_output_files.files | default([]) }}"
   loop_control:
     label: "{{ item.path | basename }}"
@@ -120,6 +135,8 @@
   when:
     - storage is defined
     - storage.s3 is defined
+    - storage.s3.directory is defined
+    - storage.s3.directory | length > 0
     - eval_output_files.files is defined
     - eval_output_files.files | length > 0
   tags:

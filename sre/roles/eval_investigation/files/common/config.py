@@ -21,9 +21,11 @@ class Config:
     WATSONX_URL: str = os.getenv("WATSONX_URL", "https://us-south.ml.cloud.ibm.com")
 
     # LLM Parameters
+    # max_new_tokens is set high because the JSON output itself can be large.
+    # The previous default of 1024 caused truncation mid-reasoning on chat models.
     LLM_DECODING_METHOD: str = os.getenv("LLM_DECODING_METHOD", "greedy")
     LLM_TEMPERATURE: float = float(os.getenv("LLM_TEMPERATURE", "0.0"))
-    LLM_MAX_NEW_TOKENS: int = int(os.getenv("LLM_MAX_NEW_TOKENS", "1024"))
+    LLM_MAX_NEW_TOKENS: int = int(os.getenv("LLM_MAX_NEW_TOKENS", "4096"))
     LLM_REPETITION_PENALTY: float = float(os.getenv("LLM_REPETITION_PENALTY", "1.0"))
     LLM_TOP_P: float = float(os.getenv("LLM_TOP_P", "1.0"))
 

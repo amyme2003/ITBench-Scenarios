@@ -40,6 +40,9 @@
         instana_api_token: "{{ instana_api_token }}"
         incident_id: "{{ incident_id }}"
         triggered_event_ids: "{{ triggered_event_ids | default('') }}"
-        storage: "{{ storage | default({}) }}"
+        # storage is intentionally NOT passed here — the role reads it
+        # directly from inventory scope (group_vars/all/storage.yaml)
+        # where it is already a plain dict. Passing it through vars:
+        # as "{{ storage }}" causes Ansible to resolve it recursively.
       tags:
         - eval_investigation

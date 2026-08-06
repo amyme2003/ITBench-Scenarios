@@ -23,15 +23,19 @@ from common.config import config
 def get_model():
     """
     Initialize and return the WatsonX AI model for evaluation.
-    
+
     Returns:
         ModelInference: Configured WatsonX AI model instance
     """
     creds = Credentials(url=config.WATSONX_URL, api_key=config.WATSONX_API_KEY)
     return ModelInference(
-        model_id="mistralai/mistral-medium-2505",
+        model_id="openai/gpt-oss-120b",
         credentials=creds,
-        project_id=config.WATSONX_PROJECT_ID
+        project_id=config.WATSONX_PROJECT_ID,
+        # openai/gpt-oss-120b is a chat model — use the chat API
+        # so the model follows system/user roles and outputs JSON directly
+        # instead of reasoning in prose until hitting the token limit.
+        params={"use_chat_api": True}
     )
 
 def extract_ground_truth_data(ground_truths):
@@ -132,12 +136,22 @@ def get_llm_judgment(model, prompt, incident_id=None):
         print("=" * 80 + "\n")
 
         generated_text = ""
-        if isinstance(response, dict) and 'results' in response:
-            results = response['results']
-            if results and 'generated_text' in results[0]:
-                generated_text = results[0]['generated_text'].strip()
+        if isinstance(response, dict):
+            # Chat API response shape: {"choices": [{"message": {"content": "..."}}]}
+            if 'choices' in response:
+                choices = response['choices']
+                if choices and 'message' in choices[0]:
+                    generated_text = choices[0]['message'].get('content', '').strip()
+            # Generation API response shape: {"results": [{"generated_text": "..."}]}
+            elif 'results' in response:
+                results = response['results']
+                if results and 'generated_text' in results[0]:
+                    generated_text = results[0]['generated_text'].strip()
         elif isinstance(response, str):
             generated_text = response.strip()
+
+        print(f"DEBUG: API response keys: {list(response.keys()) if isinstance(response, dict) else type(response)}")
+        print(f"DEBUG: stop_reason = {response.get('results', [{}])[0].get('stop_reason') if isinstance(response, dict) and 'results' in response else 'n/a (chat api)'}")
 
         if not generated_text:
             print("WARNING: Empty response from LLM, returning default values")
@@ -152,17 +166,27 @@ def get_llm_judgment(model, prompt, incident_id=None):
 
         # Try to parse JSON response
         import re
-        # Extract JSON from the response (it might be wrapped in markdown code blocks)
+
+        print(f"\nDEBUG: generated_text length = {len(generated_text)} chars")
+        print(f"DEBUG: generated_text (first 500 chars):\n{generated_text[:500]}")
+        print(f"DEBUG: generated_text (last 500 chars):\n{generated_text[-500:]}")
+
+        # Strategy 1: response wrapped in ```json ... ``` fences
         json_match = re.search(r'```json\s*(\{.*?\})\s*```', generated_text, re.DOTALL)
         if json_match:
             json_str = json_match.group(1)
+            print("DEBUG: Matched strategy 1 — ```json fence```")
         else:
-            # Try to find JSON object directly
+            # Strategy 2: find the outermost JSON object (handles nested braces up to 2 levels)
             json_match = re.search(r'\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}', generated_text, re.DOTALL)
             if json_match:
                 json_str = json_match.group(0)
+                print(f"DEBUG: Matched strategy 2 — bare JSON object (len={len(json_str)})")
             else:
                 json_str = generated_text
+                print("DEBUG: No JSON structure found — passing raw text to json.loads")
+
+        print(f"DEBUG: json_str to parse (first 500 chars):\n{json_str[:500]}")
 
         try:
             judgment_data = json.loads(json_str)
@@ -171,9 +195,9 @@ def get_llm_judgment(model, prompt, incident_id=None):
             return judgment_data
         except json.JSONDecodeError as je:
             print(f"WARNING: Failed to parse JSON response: {str(je)}")
-            print(f"Attempting to extract values manually from text...")
-            
-            # Fallback: try to extract values manually
+            print(f"DEBUG: JSONDecodeError at position {je.pos}, line {je.lineno}, col {je.colno}")
+            print(f"DEBUG: Full json_str that failed to parse:\n{json_str}")
+
             return {
                 "localization_score": "Mismatch",
                 "mechanism_specificity": "Incorrect",
