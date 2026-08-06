@@ -108,6 +108,31 @@
 # Uses the same storage variable shape as all other roles (recorders, etc.)
 # -----------------------------------------------------------------------
 
+- name: Get current date for S3 directory default
+  ansible.builtin.command: date +%Y-%m-%d
+  changed_when: false
+  register: eval_current_date
+  when:
+    - storage is defined
+    - storage.s3 is defined
+  tags:
+    - eval_investigation
+
+- name: Resolve S3 upload directory
+  ansible.builtin.set_fact:
+    # If directory is not provided or empty, default to YYYY-MM-DD/{incident_id}
+    s3_upload_directory: >-
+      {{
+        storage.s3.directory | default('') | string
+        if storage.s3.directory | default('') | string | length > 0
+        else (eval_current_date.stdout + '/' + (incident_id | string))
+      }}
+  when:
+    - storage is defined
+    - storage.s3 is defined
+  tags:
+    - eval_investigation
+
 - name: Find evaluation output files to upload
   ansible.builtin.find:
     paths: "/tmp/eval_investigation/{{ incident_id | string }}"
@@ -126,7 +151,7 @@
     # region: only set when explicitly provided; lets boto3 auto-detect for real AWS.
     region: "{{ storage.s3.region if storage.s3.region | default('') | string | length > 0 else omit }}"
     bucket: "{{ storage.s3.bucket }}"
-    object: "{{ storage.s3.directory }}/eval_investigation/{{ item.path | relpath('/tmp/eval_investigation/' + (incident_id | string)) }}"
+    object: "{{ s3_upload_directory }}/eval_investigation/{{ item.path | relpath('/tmp/eval_investigation/' + (incident_id | string)) }}"
     src: "{{ item.path }}"
     mode: put
     # Credential resolution (first non-empty wins):
@@ -152,8 +177,7 @@
   when:
     - storage is defined
     - storage.s3 is defined
-    - storage.s3.directory is defined
-    - storage.s3.directory | string | length > 0
+    - s3_upload_directory is defined
     - eval_output_files.files is defined
     - eval_output_files.files | length > 0
   tags:
