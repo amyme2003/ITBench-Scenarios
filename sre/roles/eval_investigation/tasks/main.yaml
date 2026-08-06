@@ -6,6 +6,22 @@
 #
 # This role is always non-fatal: evaluation failures never block teardown.
 
+- name: Skip evaluation — no triggered event IDs available
+  ansible.builtin.debug:
+    msg: >
+      No triggered event IDs received from the Poll-Investigation stage.
+      This likely means no investigations completed in time.
+      Skipping evaluation — downstream stages will still run.
+  when: triggered_event_ids | default('') | length == 0
+  tags:
+    - eval_investigation
+
+- name: End play early when there are no event IDs to evaluate
+  ansible.builtin.meta: end_play
+  when: triggered_event_ids | default('') | length == 0
+  tags:
+    - eval_investigation
+
 - name: Create a virtual environment for eval investigation script
   ansible.builtin.shell:
     cmd: "python3 -m venv {{ role_path }}/venv"
@@ -19,17 +35,6 @@
   ansible.builtin.shell:
     cmd: "{{ role_path }}/venv/bin/pip install -r {{ role_path }}/files/requirements.txt"
   changed_when: false
-  tags:
-    - eval_investigation
-
-- name: Warn and skip evaluation if no triggered event IDs are available
-  ansible.builtin.fail:
-    msg: >
-      No triggered event IDs received from the Poll-Investigation stage.
-      This likely means no investigations completed in time.
-      Skipping evaluation — downstream stages will still run.
-  when: triggered_event_ids | default('') | length == 0
-  ignore_errors: true
   tags:
     - eval_investigation
 
