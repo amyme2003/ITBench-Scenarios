@@ -152,7 +152,7 @@
     - storage is defined
     - storage.s3 is defined
     - storage.s3.directory is defined
-    - storage.s3.directory | length > 0
+    - storage.s3.directory | string | length > 0
     - eval_output_files.files is defined
     - eval_output_files.files | length > 0
   tags:
