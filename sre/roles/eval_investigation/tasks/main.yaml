@@ -128,8 +128,19 @@
     object: "{{ storage.s3.directory }}/eval_investigation/{{ item.path | relpath(role_path + '/eval_outputs') }}"
     src: "{{ item.path }}"
     mode: put
-    access_key: "{{ lookup('env', 'AWS_ACCESS_KEY_ID') | default(storage.s3.access_key_id | default(''), true) }}"
-    secret_key: "{{ lookup('env', 'AWS_SECRET_ACCESS_KEY') | default(storage.s3.secret_access_key | default(''), true) }}"
+    # Credential resolution (first non-empty wins):
+    #   AWX path:   AWS credential attached to job → env vars injected automatically
+    #   Local path: credentials.yaml → credentials.aws.* → passed as group_vars
+    access_key: >-
+      {{
+        lookup('env', 'AWS_ACCESS_KEY_ID')
+        | default(credentials.aws.access_key_id | default(''), true)
+      }}
+    secret_key: >-
+      {{
+        lookup('env', 'AWS_SECRET_ACCESS_KEY')
+        | default(credentials.aws.secret_access_key | default(''), true)
+      }}
     # MinIO / custom endpoints reject boto3's default SSE header; suppress it.
     # For real AWS S3 (no endpoint set) omit entirely — let S3 use its default SSE-S3.
     encrypt: "{{ false if storage.s3.endpoint | default('') | length > 0 else omit }}"
