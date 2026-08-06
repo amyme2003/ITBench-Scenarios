@@ -12,13 +12,13 @@
       No triggered event IDs received from the Poll-Investigation stage.
       This likely means no investigations completed in time.
       Skipping evaluation — downstream stages will still run.
-  when: triggered_event_ids | default('') | length == 0
+  when: triggered_event_ids | default('') | string | length == 0
   tags:
     - eval_investigation
 
 - name: End play early when there are no event IDs to evaluate
   ansible.builtin.meta: end_play
-  when: triggered_event_ids | default('') | length == 0
+  when: triggered_event_ids | default('') | string | length == 0
   tags:
     - eval_investigation
 
@@ -45,8 +45,8 @@
       INSTANA_URL: "{{ base_url }}"
       API_TOKEN: "{{ instana_api_token }}"
       # Scenario identification
-      TRIGGERED_EVENT_IDS: "{{ triggered_event_ids | default('') }}"
-      SCENARIO_ID: "{{ incident_id }}"
+      TRIGGERED_EVENT_IDS: "{{ triggered_event_ids | default('') | string }}"
+      SCENARIO_ID: "{{ incident_id | string }}"
       # Output directory (inside the role so files are predictably located)
       OUTPUT_DIR: "{{ role_path }}/eval_outputs"
       # WatsonX credentials:
