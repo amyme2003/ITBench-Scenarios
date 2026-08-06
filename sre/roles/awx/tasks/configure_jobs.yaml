@@ -365,6 +365,9 @@
     controller_host: "{{ awx_controller_host }}"
     controller_password: "{{ awx_controller_password }}" # pragma: allowlist secret
     controller_username: admin
+    credentials:
+      - WatsonX
+      - "{{ 'AWS' if awx_credentials.aws is defined else omit }}"
     execution_environment: ITBench-Custom-EE
     inventory: ITBench
     job_tags: eval_investigation
