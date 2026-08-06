@@ -42,6 +42,19 @@ argument_specs:
               secret_access_key:
                 required: true
                 type: str
+          watsonx:
+            required: true
+            type: dict
+            options:
+              api_key:
+                required: true
+                type: str
+              project_id:
+                required: true
+                type: str
+              url:
+                required: false
+                type: str
       awx_experiments:
         required: true
         type: dict
@@ -69,7 +82,7 @@ argument_specs:
                     required: true
                     type: str
               s3:
-                required: false
+                required: true
                 type: dict
                 options:
                   bucket:
@@ -79,7 +92,10 @@ argument_specs:
                     required: false
                     type: str
                   endpoint:
-                    required: true
+                    required: false
+                    type: str
+                  region:
+                    required: false
                     type: str
           trials:
             required: true

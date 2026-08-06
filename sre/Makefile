@@ -133,6 +133,7 @@ else
 		--extra-vars "instana_api_token=$(shell grep 'api_token' group_vars/runner/instana.yaml | awk '{print $$2}' | tr -d '\"')" \
 		--extra-vars "WATSONX_API_KEY=$(shell grep 'api_key' group_vars/runner/credentials.yaml | awk '{print $$2}' | tr -d '\"')" \
 		--extra-vars "WATSONX_PROJECT_ID=$(shell grep 'project_id' group_vars/runner/credentials.yaml | awk '{print $$2}' | tr -d '\"')" \
+		--extra-vars "credentials={\"aws\":{\"access_key_id\":\"$(shell grep -A2 'aws:' group_vars/runner/credentials.yaml | grep 'access_key_id' | awk '{print $$2}' | tr -d '\"')\",\"secret_access_key\":\"$(shell grep -A3 'aws:' group_vars/runner/credentials.yaml | grep 'secret_access_key' | awk '{print $$2}' | tr -d '\"')\"}}" \
 		--extra-vars '{"incident_id":"$(INCIDENT_NUMBER)","triggered_event_ids":"$(TRIGGERED_EVENT_IDS)"}'
 endif
 

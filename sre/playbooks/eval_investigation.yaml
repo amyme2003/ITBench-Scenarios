@@ -26,7 +26,7 @@
         that:
           - base_url is defined and base_url | length > 0
           - instana_api_token is defined and instana_api_token | length > 0
-          - incident_id is defined and incident_id | length > 0
+          - incident_id is defined and incident_id | string | length > 0
         fail_msg: >
           eval_investigation playbook requires base_url, instana_api_token,
           and incident_id to be set.
