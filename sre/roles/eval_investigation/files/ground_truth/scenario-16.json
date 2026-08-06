@@ -1,0 +1,26 @@
+{
+    "scenario_id": "16",
+    "fault_condition": 
+    [
+        {
+            "category": "Change",
+            "condition": "QUOTE_ADDR environment variable set to incorrect port 0000",
+            "entity": 
+            {
+                "group_id": "shipping-deployment-1",
+                "kind": "Deployment",
+                "name": "shipping-deployment-1"
+            },
+            "fault_mechanism": "custom"
+        }
+    ],
+    "fault_propagation_chain": 
+    [
+        {
+            "condition": "Shipping service cannot connect to quote service due to incorrect QUOTE_ADDR port configuration",
+            "effect": "Shipping service experiences high latency while attempting to connect to invalid port",
+            "source": "shipping-deployment-1",
+            "target": "shipping-service-1"
+        }
+    ]
+}

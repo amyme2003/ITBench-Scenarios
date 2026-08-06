@@ -1,0 +1,38 @@
+{
+    "scenario_id": "1",
+    "fault_condition": 
+    [
+        {
+            "category": "Change",
+            "condition": "load-generator pod is configured with a higher number of users",
+            "entity": 
+            {
+                "group_id": "load-generator-pod-1",
+                "kind": "Pod",
+                "name": "load-generator-pod-1"
+            },
+            "fault_mechanism": "custom"
+        }
+    ],
+    "fault_propagation_chain": 
+    [
+        {
+            "condition": "load-generator pod is configured with a higher number of users",
+            "effect": "load-generator creates a high number of requests as a result",
+            "source": "load-generator-pod-1",
+            "target": "load-generator-service-1"
+        },
+        {
+            "condition": "frontend-proxy service overloaded - request volume exceeds configured capacity",
+            "effect": "frontend-proxy service error rate is above threshold",
+            "source": "load-generator-service-1",
+            "target": "frontend-proxy-service-1"
+        },
+        {
+            "condition": "frontend-proxy service overloaded - request volume exceeds configured capacity",
+            "effect": "frontend-proxy service latency is above threshold",
+            "source": "load-generator-service-1",
+            "target": "frontend-proxy-service-1"
+        }
+    ]
+}

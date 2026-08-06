@@ -357,6 +357,24 @@
     project: GitHub-ITBench
     state: present
 
+- name: Add job template for evaluating agentic investigation
+  awx.awx.job_template:
+    allow_simultaneous: true
+    ask_credential_on_launch: true
+    ask_variables_on_launch: true
+    controller_host: "{{ awx_controller_host }}"
+    controller_password: "{{ awx_controller_password }}" # pragma: allowlist secret
+    controller_username: admin
+    execution_environment: ITBench-Custom-EE
+    inventory: ITBench
+    job_tags: eval_investigation
+    job_type: run
+    name: Eval-Investigation
+    organization: ITBench
+    playbook: sre/playbooks/eval_investigation.yaml
+    project: GitHub-ITBench
+    state: present
+
 - name: Add job template for triggering investigation
   awx.awx.job_template:
     allow_simultaneous: true

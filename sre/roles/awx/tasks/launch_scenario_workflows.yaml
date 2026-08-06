@@ -27,11 +27,11 @@
         product(range(1, ((awx_experiments.trials | int) + 1)))
       }}
 
-- name: Generate run identifier (UUID4)
+- name: Get current date for run directory
   ansible.builtin.command:
-    cmd: uuidgen
+    cmd: date +%Y-%m-%d
   changed_when: false
-  register: awx_run_uuid
+  register: awx_run_date
 
 - name: Launch the scenario start execution workflow
   awx.awx.workflow_launch:
@@ -46,7 +46,7 @@
   loop_control:
     label: Scenario-{{ item[0] }}/Trial-{{ item[1] }}
   vars:
-    run_directory: "{{ awx_agent.version }}/{{ awx_run_uuid.stdout }}/{{ item[0] }}/{{ item[1] }}"
+    run_directory: "{{ awx_run_date.stdout }}/{{ item[0] }}"
   when:
     - awx_experiments.phase == "start"
 
@@ -63,7 +63,7 @@
   loop_control:
     label: Scenario-{{ item[0] }}/Trial-{{ item[1] }}
   vars:
-    run_directory: "{{ awx_agent.version }}/{{ awx_run_uuid.stdout }}/{{ item[0] }}/{{ item[1] }}"
+    run_directory: "{{ awx_run_date.stdout }}/{{ item[0] }}"
   when:
     - awx_experiments.phase == "stop"
 
@@ -80,6 +80,6 @@
   loop_control:
     label: Scenario-{{ item[0] }}/Trial-{{ item[1] }}
   vars:
-    run_directory: "{{ awx_agent.version }}/{{ awx_run_uuid.stdout }}/{{ item[0] }}/{{ item[1] }}"
+    run_directory: "{{ awx_run_date.stdout }}/{{ item[0] }}"
   when:
     - awx_experiments.phase == "full"

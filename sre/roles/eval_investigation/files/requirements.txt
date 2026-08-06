@@ -1,0 +1,4 @@
+requests
+httpx
+python-dotenv
+ibm-watsonx-ai

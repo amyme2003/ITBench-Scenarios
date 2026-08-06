@@ -1,0 +1,26 @@
+{
+    "scenario_id": "43",
+    "fault_condition": 
+    [
+        {
+            "category": "Configuration",
+            "condition": "DNS configuration misconfigured with excessive ndots value causing DNS query overload",
+            "entity": 
+            {
+                "group_id": "frontend-pod-1",
+                "kind": "Pod",
+                "name": "frontend-pod"
+            },
+            "fault_mechanism": "custom"
+        }
+    ],
+    "fault_propagation_chain": 
+    [
+        {
+            "condition": "Frontend pod experiencing slow DNS resolution due to excessive DNS queries from high ndots value",
+            "effect": "Frontend service experiences high latency when resolving service names",
+            "source": "frontend-pod-1",
+            "target": "frontend-service-1"
+        }
+    ]
+}

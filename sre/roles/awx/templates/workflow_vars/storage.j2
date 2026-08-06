@@ -7,7 +7,12 @@ local:
 s3:
   bucket: "{{ awx_experiments.storage.s3.bucket }}"
   directory: "{{ run_directory }}"
+{% if awx_experiments.storage.s3.endpoint | default('') | length > 0 %}
   endpoint: "{{ awx_experiments.storage.s3.endpoint }}"
+{% endif %}
+{% if awx_experiments.storage.s3.region | default('') | length > 0 %}
+  region: "{{ awx_experiments.storage.s3.region }}"
+{% endif %}
 {% endif %}
 {% if (awx_experiments.storage.keys() | length) == 0 %}
 {}

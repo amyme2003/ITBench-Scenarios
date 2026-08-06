@@ -121,6 +121,21 @@ else
 	@echo "Missing TRIGGERED_EVENT_IDS argument. Please run this command with this variable."
 endif
 
+.PHONY: eval_investigation
+eval_investigation: ## Evaluates agentic investigation results for triggered event IDs
+ifndef INCIDENT_NUMBER
+	@echo "Missing INCIDENT_NUMBER argument. Please run this command with this variable."
+else ifndef TRIGGERED_EVENT_IDS
+	@echo "Missing TRIGGERED_EVENT_IDS argument. Please run this command with this variable."
+else
+	ansible-playbook -i inventory.yaml playbooks/eval_investigation.yaml --tags "eval_investigation" \
+		--extra-vars "base_url=$(shell grep 'base_url' group_vars/runner/instana.yaml | awk '{print $$2}' | tr -d '\"')" \
+		--extra-vars "instana_api_token=$(shell grep 'api_token' group_vars/runner/instana.yaml | awk '{print $$2}' | tr -d '\"')" \
+		--extra-vars "WATSONX_API_KEY=$(shell grep 'api_key' group_vars/runner/credentials.yaml | awk '{print $$2}' | tr -d '\"')" \
+		--extra-vars "WATSONX_PROJECT_ID=$(shell grep 'project_id' group_vars/runner/credentials.yaml | awk '{print $$2}' | tr -d '\"')" \
+		--extra-vars '{"incident_id":"$(INCIDENT_NUMBER)","triggered_event_ids":"$(TRIGGERED_EVENT_IDS)"}'
+endif
+
 .PHONY: remove_incident_fault
 remove_incident_fault: ## Removes the fault used in a specific incident
 ifdef INCIDENT_NUMBER

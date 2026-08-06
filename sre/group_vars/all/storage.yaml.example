@@ -1,7 +1,17 @@
 storage: {}
   # local:
   #   directory: ""
+  #
+  # For AWS S3 (no endpoint_url — boto3 uses native AWS auth via region):
   # s3:
   #   bucket: ""
   #   directory: ""
-  #   endpoint: ""
+  #   region: "us-east-1"        # required for non-us-east-1 buckets; omit to auto-detect
+  #
+  # For MinIO or any custom S3-compatible endpoint:
+  # s3:
+  #   bucket: ""
+  #   directory: ""
+  #   endpoint: "http://minio-host:9000"
+  #   access_key_id: ""
+  #   secret_access_key: ""

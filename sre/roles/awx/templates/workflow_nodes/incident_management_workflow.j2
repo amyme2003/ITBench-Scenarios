@@ -125,11 +125,27 @@
       - name: AWS
 {% endif %}
     always_nodes:
+      - identifier: node-eval-investigation
       - identifier: node-prc
       - identifier: node-remediation
       - identifier: node-recommended-actions
   unified_job_template:
     name: Poll-Investigation
+    type: job_template
+
+- identifier: node-eval-investigation
+  extra_data:
+    incident_id: {{ scenario_id }}
+    base_url: "{{ base_url | default('') }}"
+    instana_api_token: "{{ instana_api_token | default('') }}" # pragma: allowlist secret
+  related:
+    credentials:
+      - name: WatsonX
+{% if requires_aws_credentials %}
+      - name: AWS
+{% endif %}
+  unified_job_template:
+    name: Eval-Investigation
     type: job_template
 
 - identifier: node-prc

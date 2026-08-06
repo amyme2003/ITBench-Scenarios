@@ -1,0 +1,44 @@
+{
+    "scenario_id": "40",
+    "fault_condition": 
+    [
+        {
+            "category": "Resource",
+            "condition": "Storage filled to 90% capacity by sidecar container writing dummy data",
+            "entity": 
+            {
+                "group_id": "valkey-pod-1",
+                "kind": "Pod",
+                "name": "valkey-cart-pod"
+            },
+            "fault_mechanism": "custom"
+        }
+    ],
+    "fault_propagation_chain": 
+    [
+        {
+            "condition": "Valkey storage full, unable to write new cart data",
+            "effect": "Cart service experiences write failures and errors when storing cart items",
+            "source": "valkey-pod-1",
+            "target": "cart-service-1"
+        },
+        {
+            "condition": "Checkout service receives errors when trying to access cart information",
+            "effect": "Checkout service experiences errors during cart operations",
+            "source": "cart-service-1",
+            "target": "checkout-service-1"
+        },
+        {
+            "condition": "Frontend receives errors from checkout service due to cart failures",
+            "effect": "Frontend service experiences errors during cart and checkout operations",
+            "source": "checkout-service-1",
+            "target": "frontend-service-1"
+        },
+        {
+            "condition": "Frontend-proxy receives errors from frontend service due to cart/checkout failures",
+            "effect": "Frontend-proxy service experiences errors when proxying requests",
+            "source": "frontend-service-1",
+            "target": "frontend-proxy-service-1"
+        }
+    ]
+}

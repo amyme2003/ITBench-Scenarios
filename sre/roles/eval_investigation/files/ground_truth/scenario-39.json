@@ -1,0 +1,32 @@
+{
+    "scenario_id": "39",
+    "fault_condition": 
+    [
+        {
+            "category": "Configuration",
+            "condition": "Overly restrictive PDB (minAvailable=2) blocks pod eviction during node drain",
+            "entity": 
+            {
+                "group_id": "payment-pdb-1",
+                "kind": "PodDisruptionBudget",
+                "name": "payment-pdb-1"
+            },
+            "fault_mechanism": "pdb-blocking-drain"
+        }
+    ],
+    "fault_propagation_chain": 
+    [
+        {
+            "condition": "PDB prevents pod eviction during node drain operation",
+            "effect": "Pod remains stuck on node undergoing maintenance/stress",
+            "source": "payment-pdb-1",
+            "target": "payment-pod-1"
+        },
+        {
+            "condition": "Pod experiencing degraded performance on stressed node",
+            "effect": "Payment service latency increases and error rate rises",
+            "source": "payment-pod-1",
+            "target": "payment-service-1"
+        }
+    ]
+}

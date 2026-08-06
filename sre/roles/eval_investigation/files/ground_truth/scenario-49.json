@@ -1,0 +1,26 @@
+{
+    "scenario_id": "49",
+    "fault_condition": 
+    [
+        {
+            "category": "Custom",
+            "condition": "Frontend service pod stuck because of readiness probe",
+            "entity": 
+            {
+                "group_id": "frontend-pod-1",
+                "kind": "Custom",
+                "name": "frontend-pod-1"
+            },
+            "fault_mechanism": "patch"
+        }
+    ],
+    "fault_propagation_chain": 
+    [
+        {
+            "condition": "Bad readiness probe prevents pod startup",
+            "effect": "Frontend endpoint unavailable",
+            "source": "frontend-pod-1",
+            "target": "frontend-service-1"
+        }
+    ]
+}

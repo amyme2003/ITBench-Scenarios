@@ -1,0 +1,48 @@
+---
+# Playbook: eval_investigation.yaml
+#
+# Runs the agentic investigation evaluator for all event IDs that completed
+# during the Poll-Investigation stage.  This is a non-fatal stage — the play
+# never blocks downstream teardown regardless of outcome.
+#
+# Required variables (injected via AWX workflow extra_data / set_stats):
+#   base_url           — Instana SaaS base URL
+#   instana_api_token  — Instana API token
+#   incident_id        — Scenario / incident identifier (e.g. "1", "42")
+#
+# Optional variables (default to empty string if absent):
+#   triggered_event_ids — Comma-separated Instana event IDs from Trigger stage
+#   storage             — Storage config dict (local and/or s3 keys)
+
+- name: Evaluate agentic investigation results
+  hosts: localhost
+  gather_facts: false
+  tags:
+    - eval_investigation
+
+  pre_tasks:
+    - name: Validate required variables are defined
+      ansible.builtin.assert:
+        that:
+          - base_url is defined and base_url | length > 0
+          - instana_api_token is defined and instana_api_token | length > 0
+          - incident_id is defined and incident_id | length > 0
+        fail_msg: >
+          eval_investigation playbook requires base_url, instana_api_token,
+          and incident_id to be set.
+      tags:
+        - eval_investigation
+
+  roles:
+    - role: eval_investigation
+      vars:
+        base_url: "{{ base_url }}"
+        instana_api_token: "{{ instana_api_token }}"
+        incident_id: "{{ incident_id }}"
+        triggered_event_ids: "{{ triggered_event_ids | default('') }}"
+        # storage is intentionally NOT passed here — the role reads it
+        # directly from inventory scope (group_vars/all/storage.yaml)
+        # where it is already a plain dict. Passing it through vars:
+        # as "{{ storage }}" causes Ansible to resolve it recursively.
+      tags:
+        - eval_investigation

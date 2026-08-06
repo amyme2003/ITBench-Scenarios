@@ -1,0 +1,26 @@
+{
+    "scenario_id": "48",
+    "fault_condition": 
+    [
+        {
+            "category": "Change",
+            "condition": "Ambient mode is disabled in namespace",
+            "entity": 
+            {
+                "group_id": "bookinfo-namespace-1",
+                "kind": "Namespace",
+                "name": "bookinfo"
+            },
+            "fault_mechanism": "misconfigured_service_mesh"
+        }
+    ],
+    "fault_propagation_chain": 
+    [
+        {
+            "condition": "Sidecar injection is disabled for bookinfo namespace",
+            "effect": "Pods in the bookinfo namespace will not be in the service mesh, leading to no traffic.",
+            "source": "bookinfo-namespace-1",
+            "target": "bookinfo-namespace-1"
+        }
+    ]
+}

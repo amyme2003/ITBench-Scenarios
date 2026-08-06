@@ -1,0 +1,32 @@
+{
+    "scenario_id": "23",
+    "fault_condition": 
+    [
+        {
+            "category": "Change",
+            "condition": "checkout deployment updated to point to an invalid image - incorrect architecture",
+            "entity": 
+            {
+                "group_id": "checkout-pod-1",
+                "kind": "Pod",
+                "name": "checkout-pod-1"
+            },
+            "fault_mechanism": "custom"
+        }
+    ],
+    "fault_propagation_chain": 
+    [
+        {
+            "condition": "checkout deployment updated to point to an invalid image - incorrect architecture",
+            "effect": "checkout pod is in ImagePullBackOff error",
+            "source": "checkout-deployment-1",
+            "target": "checkout-pod-1"
+        },
+        {
+            "condition": "checkout pod is in ImagePullBackOff error",
+            "effect": "",
+            "source": "checkout-pod-1",
+            "target": "checkout-service-1"
+        }
+    ]
+}

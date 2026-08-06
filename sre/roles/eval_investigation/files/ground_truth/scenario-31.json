@@ -1,0 +1,38 @@
+{
+    "scenario_id": "31",
+    "fault_condition": 
+    [
+        {
+            "category": "Configuration",
+            "condition": "NetworkPolicy blocks all ingress traffic to frontend pods",
+            "entity": 
+            {
+                "group_id": "frontend-pod-1",
+                "kind": "Pod",
+                "name": "frontend-pod-1"
+            },
+            "fault_mechanism": "misconfigured-network-policy"
+        }
+    ],
+    "fault_propagation_chain": 
+    [
+        {
+            "condition": "Misconfigured network policy",
+            "effect": "NetworkPolicy blocks all ingress traffic to frontend pods",
+            "source": "frontend-block-all-ports",
+            "target": "frontend-pod-1"
+        },
+        {
+            "condition": "NetworkPolicy blocks all ingress traffic to frontend pods",
+            "effect": "Frontend service cannot receive traffic, making it completely unavailable",
+            "source": "frontend-pod-1",
+            "target": "frontend-service-1"
+        },
+        {
+            "condition": "Frontend proxy cannot connect to frontend service due to network policy",
+            "effect": "All user requests through proxy fail with connection errors",
+            "source": "frontend-service-1",
+            "target": "frontend-proxy-1"
+        }
+    ]
+}

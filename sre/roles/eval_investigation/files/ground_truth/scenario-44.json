@@ -1,0 +1,32 @@
+{
+    "scenario_id": "44",
+    "fault_condition": 
+    [
+        {
+            "category": "Configuration",
+            "condition": "Strict pod anti-affinity requires pods on different nodes but insufficient nodes available",
+            "entity": 
+            {
+                "group_id": "payment-pod-1",
+                "kind": "Pod",
+                "name": "payment-pod-1"
+            },
+            "fault_mechanism": "pod-anti-affinity-rescheduling"
+        }
+    ],
+    "fault_propagation_chain": 
+    [
+        {
+            "condition": "Anti-affinity rules require more nodes than available in cluster",
+            "effect": "Pods unable to schedule and stuck in Pending state",
+            "source": "payment-anti-affinity",
+            "target": "payment-pod-1"
+        },
+        {
+            "condition": "Reduced number of payment pods available to serve traffic",
+            "effect": "Payment service has insufficient capacity",
+            "source": "payment-pod-1",
+            "target": "payment-service-1"
+        }
+    ]
+}

@@ -1,0 +1,38 @@
+{
+    "scenario_id": "30",
+    "fault_condition": 
+    [
+        {
+            "category": "Configuration",
+            "condition": "Ad service port misconfigured to 9999 instead of correct port 8080",
+            "entity": 
+            {
+                "group_id": "ad-service-1",
+                "kind": "Service",
+                "name": "ad-service-1"
+            },
+            "fault_mechanism": "misconfigured-service-port"
+        }
+    ],
+    "fault_propagation_chain": 
+    [
+        {
+            "condition": "Ad pod listening on port 8080 but service configured to route to port 9999",
+            "effect": "Service cannot route traffic to the pod, making ad service unavailable",
+            "source": "ad-pod-1",
+            "target": "ad-service-1"
+        },
+        {
+            "condition": "Frontend service cannot connect to ad service due to port misconfiguration",
+            "effect": "Frontend service fails to retrieve ads and displays pages with missing ad content",
+            "source": "ad-service-1",
+            "target": "frontend-service-1"
+        },
+        {
+            "condition": "Frontend service returns degraded responses with missing ads to frontend proxy",
+            "effect": "Users experience incomplete loads in the absence of ads",
+            "source": "frontend-service-1",
+            "target": "frontend-proxy-service-1"
+        }
+    ]
+}
