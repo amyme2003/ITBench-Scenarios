@@ -121,9 +121,9 @@
   amazon.aws.s3_object:
     # endpoint_url: only set for MinIO / custom S3 endpoints.
     # For real AWS S3 this key must be absent (not empty string) — use omit.
-    endpoint_url: "{{ storage.s3.endpoint if storage.s3.endpoint | default('') | length > 0 else omit }}"
+    endpoint_url: "{{ storage.s3.endpoint if storage.s3.endpoint | default('') | string | length > 0 else omit }}"
     # region: only set when explicitly provided; lets boto3 auto-detect for real AWS.
-    region: "{{ storage.s3.region if storage.s3.region | default('') | length > 0 else omit }}"
+    region: "{{ storage.s3.region if storage.s3.region | default('') | string | length > 0 else omit }}"
     bucket: "{{ storage.s3.bucket }}"
     object: "{{ storage.s3.directory }}/eval_investigation/{{ item.path | relpath(role_path + '/eval_outputs') }}"
     src: "{{ item.path }}"
@@ -143,7 +143,7 @@
       }}
     # MinIO / custom endpoints reject boto3's default SSE header; suppress it.
     # For real AWS S3 (no endpoint set) omit entirely — let S3 use its default SSE-S3.
-    encrypt: "{{ false if storage.s3.endpoint | default('') | length > 0 else omit }}"
+    encrypt: "{{ false if storage.s3.endpoint | default('') | string | length > 0 else omit }}"
   loop: "{{ eval_output_files.files | default([]) }}"
   loop_control:
     label: "{{ item.path | basename }}"
