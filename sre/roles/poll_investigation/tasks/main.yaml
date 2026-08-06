@@ -80,3 +80,11 @@
     - poll_script_output.stderr | length > 0
   tags:
     - poll_investigation
+
+- name: Re-publish triggered event IDs as workflow artifact for downstream nodes
+  ansible.builtin.set_stats:
+    data:
+      triggered_event_ids: "{{ triggered_event_ids | default('') }}"
+    per_host: false
+  tags:
+    - poll_investigation
