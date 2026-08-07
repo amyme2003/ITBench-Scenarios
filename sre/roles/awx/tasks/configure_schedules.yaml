@@ -1,19 +1,43 @@
 ---
-- name: Create schedule for Scenario-16-Incident-Management workflow
+# Schedules for automated batch runs of incident management workflows.
+#
+# The Batch-Incident-Management-Schedule fires the Run-Batch job template on a
+# bi-weekly cadence.  Run-Batch stamps a single batch_id (date +%Y-%m-%d-%H%M)
+# at start time and launches every scenario sequentially under that prefix,
+# so all scenarios in one release test-run share the same S3 directory root
+# regardless of midnight boundary crossings.
+#
+# Storage config is NOT duplicated here — it lives in group_vars/all/storage.yaml
+# and is available to the execution environment automatically.
+
+- name: Create schedule for batch incident management workflow
   awx.awx.schedule:
     controller_host: "{{ awx_controller_host }}"
     controller_password: "{{ awx_controller_password }}" # pragma: allowlist secret
     controller_username: admin
-    name: "Scenario-16-Incident-Management-Schedule"
-    description: "Automated schedule for Scenario 16 Incident Management workflow (runs every 5 hours)"
-    unified_job_template: "Scenario-16-Incident-Management"
+    name: "Batch-Incident-Management-Schedule"
+    description: >-
+      Bi-weekly automated batch run of all incident management scenarios.
+      Scenarios run sequentially; all results are grouped under one batch_id.
+    unified_job_template: "Run-Batch"
     state: present
     enabled: true
-    rrule: "DTSTART:20251210T070000Z RRULE:FREQ=HOURLY;INTERVAL=3"
+    # Fires every other Monday at 07:00 UTC.  Adjust DTSTART to align with
+    # your first desired run date.
+    rrule: "DTSTART:20260106T070000Z RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=MO"
     extra_data:
-      incident_id: 16
-      base_url: "{{ instana.base_url | default('') }}"
-      application_id: "{{ instana.application_id | default('') }}"
-      instana_api_token: "{{ instana.api_token | default('') }}" # pragma: allowlist secret
-
-
+      instana:
+        base_url: "{{ instana.base_url | default('') }}"
+        application_id: "{{ instana.application_id | default('') }}"
+        api_token: "{{ instana.api_token | default('') }}" # pragma: allowlist secret
+      experiments:
+        scenarios: "{{ awx_experiments.scenarios }}"
+        trials: 1
+      storage:
+        s3:
+          bucket: "{{ awx_experiments.storage.s3.bucket }}"
+          region: "{{ awx_experiments.storage.s3.region | default('') }}"
+          endpoint: "{{ awx_experiments.storage.s3.endpoint | default('') }}"
+      stack:
+        awx:
+          kubeconfig: "{{ awx_cluster.kubeconfig }}"

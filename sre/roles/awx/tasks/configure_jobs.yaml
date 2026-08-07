@@ -357,6 +357,24 @@
     project: GitHub-ITBench
     state: present
 
+- name: Add job template for running a batch of incident management workflows
+  awx.awx.job_template:
+    ask_credential_on_launch: true
+    ask_variables_on_launch: true
+    controller_host: "{{ awx_controller_host }}"
+    controller_password: "{{ awx_controller_password }}" # pragma: allowlist secret
+    controller_username: admin
+    credentials:
+      - "{{ 'AWX-Cluster-Kubeconfig' if awx_credentials.awx_cluster_kubeconfig is defined else omit }}"
+    execution_environment: ITBench-Custom-EE
+    inventory: ITBench
+    job_type: run
+    name: Run-Batch
+    organization: ITBench
+    playbook: sre/playbooks/run_batch.yaml
+    project: GitHub-ITBench
+    state: present
+
 - name: Add job template for evaluating agentic investigation
   awx.awx.job_template:
     allow_simultaneous: true

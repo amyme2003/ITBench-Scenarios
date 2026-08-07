@@ -59,6 +59,16 @@ argument_specs:
         required: true
         type: dict
         options:
+          batch_id:
+            description:
+              - >-
+                Override the auto-generated batch directory prefix used in S3 paths.
+                Defaults to the current date-time stamp (date +%Y-%m-%d-%H%M) captured
+                once at batch start.  All scenarios in a run share the same value so
+                results are always grouped under one top-level S3 prefix regardless of
+                midnight boundary crossings.
+            required: false
+            type: str
           phase:
             choices:
               - full

@@ -1,0 +1,99 @@
+---
+# Playbook: run_batch.yaml
+#
+# Orchestrates a full batch of Scenario-N-Incident-Management workflows
+# sequentially, grouping all results under a single batch_id so that every
+# scenario in one release test-run shares the same S3 directory prefix.
+#
+# This eliminates the midnight-boundary problem: batch_id is stamped ONCE
+# when the batch starts and is passed unchanged to every scenario launch.
+#
+# Required variables (provided via group_vars or AWX schedule extra_data):
+#   instana          — dict with base_url, application_id, api_token
+#   experiments      — dict with scenarios (list of ints)
+#   storage          — storage config dict (from group_vars/all/storage.yaml)
+#   stack            — dict with awx.kubeconfig (from group_vars/runner/stack.yaml)
+#
+# Optional variables:
+#   batch_id         — override the auto-generated batch ID (default: date +%Y-%m-%d-%H%M)
+
+- name: Run batch of incident management workflows
+  hosts: runner
+  gather_facts: false
+
+  pre_tasks:
+    - name: Validate required variables
+      ansible.builtin.assert:
+        that:
+          - instana.base_url is defined and instana.base_url | length > 0
+          - instana.api_token is defined and instana.api_token | length > 0
+          - experiments.scenarios is defined and experiments.scenarios | length > 0
+        fail_msg: >
+          run_batch.yaml requires instana.base_url, instana.api_token, and
+          experiments.scenarios to be set.
+
+    - name: Import system role
+      ansible.builtin.import_role:
+        name: system
+      vars:
+        system_cluster:
+          kubeconfig: "{{ stack.awx.kubeconfig }}"
+
+    - name: Import cluster role
+      ansible.builtin.import_role:
+        name: cluster
+      vars:
+        cluster_files:
+          kubeconfig: "{{ stack.awx.kubeconfig }}"
+        cluster_tools_enabled:
+          oc: "{{ system_oc_exists }}"
+
+    - name: Resolve AWX controller host
+      ansible.builtin.import_role:
+        name: awx
+        tasks_from: set_awx_controller_host.yaml
+      vars:
+        awx_cluster:
+          kubeconfig: "{{ stack.awx.kubeconfig }}"
+          provider: "{{ cluster_provider }}"
+
+    - name: Resolve AWX controller password
+      ansible.builtin.import_role:
+        name: awx
+        tasks_from: set_awx_controller_password.yaml
+      vars:
+        awx_cluster:
+          kubeconfig: "{{ stack.awx.kubeconfig }}"
+          provider: "{{ cluster_provider }}"
+
+    - name: Capture batch ID (stamped once for the entire run)
+      ansible.builtin.set_fact:
+        # Allow manual override via batch_id extra-var; otherwise auto-generate.
+        resolved_batch_id: "{{ batch_id | default(lookup('pipe', 'date +%Y-%m-%d-%H%M')) }}"
+
+    - name: Display batch ID
+      ansible.builtin.debug:
+        msg: "Starting batch run — batch_id: {{ resolved_batch_id }}"
+
+  tasks:
+    - name: Launch incident management workflow for scenario {{ item }}
+      awx.awx.workflow_launch:
+        controller_host: "{{ awx_controller_host }}"
+        controller_password: "{{ awx_controller_password }}" # pragma: allowlist secret
+        controller_username: admin
+        extra_vars:
+          incident_id: "{{ item }}"
+          base_url: "{{ instana.base_url }}"
+          application_id: "{{ instana.application_id | default('') }}"
+          instana_api_token: "{{ instana.api_token }}" # pragma: allowlist secret
+          storage:
+            s3:
+              bucket: "{{ storage.s3.bucket }}"
+              directory: "{{ resolved_batch_id }}/scenario-{{ item }}"
+              endpoint: "{{ storage.s3.endpoint | default('') }}"
+              region: "{{ storage.s3.region | default('') }}"
+        wait: true
+        workflow_template: "Scenario-{{ item }}-Incident-Management"
+      loop: "{{ experiments.scenarios }}"
+      loop_control:
+        label: "Scenario-{{ item }} (batch: {{ resolved_batch_id }})"
