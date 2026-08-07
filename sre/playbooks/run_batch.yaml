@@ -23,7 +23,7 @@
 
 - name: Run batch of incident management workflows
   hosts: runner
-  gather_facts: false
+  gather_facts: true
 
   pre_tasks:
     - name: Validate required variables
