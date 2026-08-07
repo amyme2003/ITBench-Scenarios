@@ -359,13 +359,12 @@
 
 - name: Add job template for running a batch of incident management workflows
   awx.awx.job_template:
-    ask_credential_on_launch: true
     ask_variables_on_launch: true
     controller_host: "{{ awx_controller_host }}"
     controller_password: "{{ awx_controller_password }}" # pragma: allowlist secret
     controller_username: admin
     credentials:
-      - "{{ 'AWX-Cluster-Kubeconfig' if awx_runners.awx_kubeconfig is defined else omit }}"
+      - AWX-Controller
     execution_environment: ITBench-Custom-EE
     inventory: ITBench
     job_type: run

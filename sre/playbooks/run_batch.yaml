@@ -13,10 +13,10 @@
 #   experiments      — dict with scenarios (list of ints) and trials
 #   storage          — storage config dict (s3 bucket/region/endpoint)
 #
-# Credentials (attach AWX-Cluster-Kubeconfig at launch):
-#   The AWX-Cluster-Kubeconfig credential injects cluster.kubeconfig into the
-#   execution environment. This is used to look up the AWX controller host and
-#   admin password securely from the cluster at runtime — no secrets in extra_data.
+# Credentials (permanently attached to Run-Batch job template):
+#   AWX-Controller   — injects awx_controller_host and awx_controller_password
+#                      as extra_vars from AWX's encrypted credential vault.
+#                      Stored once via configure_pipeline, never in plain text.
 #
 # Optional variables:
 #   batch_id         — override the auto-generated batch ID (default: date +%Y-%m-%d-%H%M)
@@ -32,27 +32,11 @@
           - instana.base_url is defined and instana.base_url | length > 0
           - instana.api_token is defined and instana.api_token | length > 0
           - experiments.scenarios is defined and experiments.scenarios | length > 0
+          - awx_controller_host is defined and awx_controller_host | length > 0
+          - awx_controller_password is defined and awx_controller_password | length > 0
         fail_msg: >
-          run_batch.yaml requires instana.base_url, instana.api_token, and
-          experiments.scenarios to be set.
-
-    - name: Resolve AWX controller host from cluster
-      ansible.builtin.include_role:
-        name: awx
-        tasks_from: set_awx_controller_host.yaml
-      vars:
-        awx_cluster:
-          kubeconfig: "{{ cluster.kubeconfig }}"
-          provider: aws
-
-    - name: Resolve AWX controller password from cluster
-      ansible.builtin.include_role:
-        name: awx
-        tasks_from: set_awx_controller_password.yaml
-      vars:
-        awx_cluster:
-          kubeconfig: "{{ cluster.kubeconfig }}"
-          provider: aws
+          run_batch.yaml requires instana.base_url, instana.api_token,
+          experiments.scenarios, and the AWX-Controller credential to be set.
 
     - name: Capture batch ID (stamped once for the entire run)
       ansible.builtin.set_fact:

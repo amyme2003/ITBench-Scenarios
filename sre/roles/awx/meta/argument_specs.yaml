@@ -158,16 +158,6 @@ argument_specs:
         required: true
         type: dict
         options:
-          awx_kubeconfig:
-            description:
-              - >-
-                Path to the kubeconfig for the AWX head cluster.
-                Sourced automatically from stack.awx.kubeconfig in manage_awx.yaml.
-                Used to register the AWX-Cluster-Kubeconfig credential in AWX
-                so that Run-Batch can resolve the controller host/password
-                securely at runtime without exposing secrets in extra_data.
-            required: true
-            type: str
           kubeconfigs:
             elements: str
             required: true
