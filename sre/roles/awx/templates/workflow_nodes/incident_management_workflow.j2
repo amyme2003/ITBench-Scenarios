@@ -138,12 +138,6 @@
     incident_id: {{ scenario_id }}
     base_url: "{{ base_url | default('') }}"
     instana_api_token: "{{ instana_api_token | default('') }}" # pragma: allowlist secret
-  related:
-    credentials:
-      - name: WatsonX
-{% if requires_aws_credentials %}
-      - name: AWS
-{% endif %}
   unified_job_template:
     name: Eval-Investigation
     type: job_template
