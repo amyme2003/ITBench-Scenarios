@@ -43,20 +43,6 @@
   loop_control:
     index_var: runner_index
 
-- name: Create kubeconfig credential for AWX cluster
-  awx.awx.credential:
-    controller_host: "{{ awx_controller_host }}"
-    controller_password: "{{ awx_controller_password }}" # pragma: allowlist secret
-    controller_username: admin
-    credential_type: Kubeconfig
-    description: Kubeconfig for the AWX head cluster — used by Run-Batch to resolve controller host/password
-    inputs:
-      kubeconfig: "{{ lookup('ansible.builtin.file', awx_runners.awx_kubeconfig) }}"
-    name: AWX-Cluster-Kubeconfig
-    organization: ITBench
-    state: present
-  when: awx_runners.awx_kubeconfig is defined
-
 - name: Create credentials for ITBench Repository
   awx.awx.credential:
     controller_host: "{{ awx_controller_host }}"
@@ -106,6 +92,32 @@
     state: present
   when:
     - awx_credentials.aws is defined
+
+- name: Create AWX Controller credential type
+  awx.awx.credential_type:
+    controller_host: "{{ awx_controller_host }}"
+    controller_password: "{{ awx_controller_password }}" # pragma: allowlist secret
+    controller_username: admin
+    description: Credential type for AWX controller host and admin password
+    inputs: "{{ lookup('ansible.builtin.file', 'files/credential_type/awx_controller_inputs.json') }}"
+    injectors: "{{ lookup('ansible.builtin.file', 'files/credential_type/awx_controller_injectors.json') }}"
+    kind: cloud
+    name: AWX-Controller
+    state: present
+
+- name: Create AWX Controller credential
+  awx.awx.credential:
+    controller_host: "{{ awx_controller_host }}"
+    controller_password: "{{ awx_controller_password }}" # pragma: allowlist secret
+    controller_username: admin
+    credential_type: AWX-Controller
+    description: AWX controller host and admin password for Run-Batch
+    inputs:
+      awx_controller_host: "{{ awx_controller_host }}"
+      awx_controller_password: "{{ awx_controller_password }}" # pragma: allowlist secret
+    name: AWX-Controller
+    organization: ITBench
+    state: present
 
 - name: Create WatsonX credential type
   awx.awx.credential_type:

@@ -1,0 +1,6 @@
+{
+  "extra_vars": {
+    "awx_controller_host": "{{ awx_controller_host }}",
+    "awx_controller_password": "{{ awx_controller_password }}"
+  }
+}

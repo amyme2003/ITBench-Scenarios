@@ -1,0 +1,20 @@
+{
+  "fields": [
+    {
+      "id": "awx_controller_host",
+      "type": "string",
+      "label": "AWX Controller Host",
+      "help_text": "AWX controller URL, e.g. http://<elb-address>"
+    },
+    {
+      "id": "awx_controller_password",
+      "type": "string",
+      "label": "AWX Controller Password",
+      "secret": true
+    }
+  ],
+  "required": [
+    "awx_controller_host",
+    "awx_controller_password"
+  ]
+}
