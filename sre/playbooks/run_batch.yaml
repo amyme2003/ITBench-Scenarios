@@ -48,7 +48,7 @@
         msg: "Starting batch run — batch_id: {{ resolved_batch_id }}"
 
   tasks:
-    - name: Launch incident management workflow for scenario {{ item }}
+    - name: Launch incident management workflow for scenario
       awx.awx.workflow_launch:
         controller_host: "{{ awx_controller_host }}"
         controller_password: "{{ awx_controller_password }}" # pragma: allowlist secret
