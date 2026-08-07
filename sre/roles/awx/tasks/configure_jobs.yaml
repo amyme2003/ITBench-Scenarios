@@ -365,7 +365,7 @@
     controller_password: "{{ awx_controller_password }}" # pragma: allowlist secret
     controller_username: admin
     credentials:
-      - "{{ 'AWX-Cluster-Kubeconfig' if awx_credentials.awx_cluster_kubeconfig is defined else omit }}"
+      - "{{ 'AWX-Cluster-Kubeconfig' if awx_runners.awx_kubeconfig is defined else omit }}"
     execution_environment: ITBench-Custom-EE
     inventory: ITBench
     job_type: run

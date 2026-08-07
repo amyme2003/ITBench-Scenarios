@@ -43,6 +43,20 @@
   loop_control:
     index_var: runner_index
 
+- name: Create kubeconfig credential for AWX cluster
+  awx.awx.credential:
+    controller_host: "{{ awx_controller_host }}"
+    controller_password: "{{ awx_controller_password }}" # pragma: allowlist secret
+    controller_username: admin
+    credential_type: Kubeconfig
+    description: Kubeconfig for the AWX head cluster — used by Run-Batch to resolve controller host/password
+    inputs:
+      kubeconfig: "{{ lookup('ansible.builtin.file', awx_runners.awx_kubeconfig) }}"
+    name: AWX-Cluster-Kubeconfig
+    organization: ITBench
+    state: present
+  when: awx_runners.awx_kubeconfig is defined
+
 - name: Create credentials for ITBench Repository
   awx.awx.credential:
     controller_host: "{{ awx_controller_host }}"

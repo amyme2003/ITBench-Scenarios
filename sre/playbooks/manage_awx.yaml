@@ -38,6 +38,7 @@
           trials: "{{ experiments.trials }}"
         awx_github: "{{ github }}"
         awx_runners:
+          awx_kubeconfig: "{{ stack.awx.kubeconfig }}"
           kubeconfigs: "{{ stack.runners.kubeconfigs }}"
         awx_agent:
           version: "{{ agent_configuration.version }}"
