@@ -8,11 +8,15 @@
 # This eliminates the midnight-boundary problem: batch_id is stamped ONCE
 # when the batch starts and is passed unchanged to every scenario launch.
 #
-# Required variables (provided via group_vars or AWX schedule extra_data):
+# Required variables (provided via AWX extra_data or schedule):
 #   instana          — dict with base_url, application_id, api_token
 #   experiments      — dict with scenarios (list of ints)
-#   storage          — storage config dict (from group_vars/all/storage.yaml)
-#   stack            — dict with awx.kubeconfig (from group_vars/runner/stack.yaml)
+#   storage          — storage config dict (s3 bucket/region/endpoint)
+#
+# Kubeconfig:
+#   Attach the AWX Cluster Kubeconfig credential at launch — it injects the
+#   kubeconfig file path as cluster.kubeconfig automatically.
+#   Do NOT pass a stack variable; cluster.kubeconfig is used directly.
 #
 # Optional variables:
 #   batch_id         — override the auto-generated batch ID (default: date +%Y-%m-%d-%H%M)
@@ -37,14 +41,14 @@
         name: system
       vars:
         system_cluster:
-          kubeconfig: "{{ stack.awx.kubeconfig }}"
+          kubeconfig: "{{ cluster.kubeconfig }}"
 
     - name: Import cluster role
       ansible.builtin.import_role:
         name: cluster
       vars:
         cluster_files:
-          kubeconfig: "{{ stack.awx.kubeconfig }}"
+          kubeconfig: "{{ cluster.kubeconfig }}"
         cluster_tools_enabled:
           oc: "{{ system_oc_exists }}"
 
@@ -54,7 +58,7 @@
         tasks_from: set_awx_controller_host.yaml
       vars:
         awx_cluster:
-          kubeconfig: "{{ stack.awx.kubeconfig }}"
+          kubeconfig: "{{ cluster.kubeconfig }}"
           provider: "{{ cluster_provider }}"
 
     - name: Resolve AWX controller password
@@ -63,7 +67,7 @@
         tasks_from: set_awx_controller_password.yaml
       vars:
         awx_cluster:
-          kubeconfig: "{{ stack.awx.kubeconfig }}"
+          kubeconfig: "{{ cluster.kubeconfig }}"
           provider: "{{ cluster_provider }}"
 
     - name: Capture batch ID (stamped once for the entire run)

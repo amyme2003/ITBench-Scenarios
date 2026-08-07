@@ -38,6 +38,3 @@
           bucket: "{{ awx_experiments.storage.s3.bucket }}"
           region: "{{ awx_experiments.storage.s3.region | default('') }}"
           endpoint: "{{ awx_experiments.storage.s3.endpoint | default('') }}"
-      stack:
-        awx:
-          kubeconfig: "{{ awx_cluster.kubeconfig }}"
