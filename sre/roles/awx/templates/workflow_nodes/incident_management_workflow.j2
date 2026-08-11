@@ -91,7 +91,7 @@
 - identifier: node-wait-period-short
   related:
     success_nodes:
-      - identifier: node-trigger-investigation
+      - identifier: node-remove-faults
   unified_job_template:
     name: Wait-Period-Short
     type: job_template
@@ -155,7 +155,7 @@
       - name: AWS
 {% endif %}
     success_nodes:
-      - identifier: node-remove-faults
+      - identifier: node-disable-alerts-final
   unified_job_template:
     name: Run-PRC
     type: job_template
@@ -173,7 +173,7 @@
       - name: AWS
 {% endif %}
     success_nodes:
-      - identifier: node-remove-faults
+      - identifier: node-disable-alerts-final
   unified_job_template:
     name: Run-Remediation
     type: job_template
@@ -191,7 +191,7 @@
       - name: AWS
 {% endif %}
     success_nodes:
-      - identifier: node-remove-faults
+      - identifier: node-disable-alerts-final
   unified_job_template:
     name: Run-Recommended-Actions
     type: job_template
@@ -206,7 +206,7 @@
       - name: AWS
 {% endif %}
     success_nodes:
-      - identifier: node-disable-alerts-final
+      - identifier: node-trigger-investigation
   unified_job_template:
     name: Remove-Faults
     type: job_template
